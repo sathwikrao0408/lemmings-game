@@ -1,0 +1,37 @@
+module top_module(
+    input clk,
+    input areset,    // Freshly brainwashed Lemmings walk left.
+    input bump_left,
+    input bump_right,
+    input ground,
+    input dig,
+    output walk_left,
+    output walk_right,
+    output aaah,
+    output digging ); 
+    
+    parameter LEFT=0, RIGHT=1, gnd_left=2, gnd_right=3, dig_l=4, dig_r=5;
+    reg [2:0] state, next_state;
+    always @(posedge clk, posedge areset) begin
+        if (areset)
+			state <= LEFT;
+        else
+            state <= next_state;        
+    end
+    always @(*) begin
+        case(state)
+            LEFT : next_state = ground ? (dig ? dig_l : (bump_left ? RIGHT:LEFT)) : gnd_left ;
+            RIGHT : next_state = ground ? (dig ? dig_r : (bump_right ? LEFT:RIGHT)) : gnd_right;
+            gnd_left : next_state = ground ? LEFT : gnd_left;
+            gnd_right : next_state = ground ? RIGHT : gnd_right;
+            dig_l : next_state = ground ? dig_l : gnd_left;
+            dig_r : next_state = ground ? dig_r : gnd_right;
+            default : next_state = LEFT;
+            endcase
+    end
+    // Output logic
+    assign walk_left = (state == LEFT);
+    assign walk_right = (state == RIGHT);
+    assign aaah = (state == gnd_left)||(state == gnd_right);
+    assign digging = (state == dig_l)||(state == dig_r);
+endmodule
